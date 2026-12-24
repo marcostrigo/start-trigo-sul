@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Start Trigo Sul</title>
+<meta name="claude:search" content="Aplicativo de celular para voluntários cadastrarem visitantes de uma igreja: nome, WhatsApp, sexo, idade, estado civil e situação. Os cadastros ficam numa lista do dia e viram um relatório separado em homens e mulheres, enviado pelo WhatsApp. Visual preto e laranja, no estilo de um cartão de boas-vindas.">
+<meta name="color-scheme" content="light">
+<style>
+  :root{
+    --laranja:#E8A33D; --laranja-esc:#C9862A; --preto:#1d1d1b; --cinza:#6b6b6b;
+    --borda:#d9d6cf; --fundo:#f6f4ef; --branco:#fff; --verde:#2e8b57; --vermelho:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:var(--preto);min-height:100vh}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--branco);display:flex;flex-direction:column}
+  header{background:var(--preto);color:#fff;padding:16px 18px 12px;position:sticky;top:0;z-index:5}
+  header .marca{font-size:12px;letter-spacing:2px;color:var(--laranja);font-weight:700}
+  header h1{font-size:20px;font-weight:800;letter-spacing:.5px}
+  header .faixa{height:4px;background:var(--laranja);margin:12px -18px -12px}
+  .abas{display:flex;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:74px;z-index:4}
+  .abas button{flex:1;padding:13px 4px;border:0;background:none;font-size:14px;font-weight:700;color:var(--cinza);border-bottom:3px solid transparent}
+  .abas button.ativa{color:var(--preto);border-bottom-color:var(--laranja)}
+  .abas .badge{background:var(--laranja);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px}
+  main{flex:1;padding:16px 18px 110px}
+  .tela{display:none}.tela.ativa{display:block}
+  .bloco{background:var(--fundo);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+  .bloco .linha{display:flex;gap:10px}
+  label{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--cinza);margin:14px 0 6px;text-transform:uppercase}
+  label .obr{color:var(--vermelho)}
+  .bloco label{margin-top:4px}
+  input,select,textarea{width:100%;border:1.5px solid var(--borda);border-radius:10px;padding:12px;font-size:16px;background:#fff;color:var(--preto);font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--laranja)}
+  textarea{resize:vertical;min-height:70px}
+  .seg{display:flex;gap:10px}
+  .seg button{flex:1;padding:14px;border:1.5px solid var(--borda);border-radius:10px;background:#fff;font-size:16px;font-weight:700;color:var(--cinza)}
+  .seg button.sel{border-color:var(--laranja);background:#fff6e8;color:var(--preto)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{padding:9px 13px;border:1.5px solid var(--borda);border-radius:20px;background:#fff;font-size:14px;color:var(--cinza)}
+  .chips button.sel{border-color:var(--laranja);background:var(--laranja);color:#fff;font-weight:700}
+  .idade-tipo{display:flex;gap:8px;margin-bottom:8px}
+  .idade-tipo button{flex:1;padding:8px;border:1px solid var(--borda);border-radius:8px;background:#fff;font-size:13px;color:var(--cinza)}
+  .idade-tipo button.sel{border-color:var(--preto);color:var(--preto);font-weight:700}
+  .check{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:12px;border:1.5px solid var(--borda);border-radius:10px;font-size:14px;line-height:1.35}
+  .check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--laranja)}
+  .erro{color:var(--vermelho);font-size:13px;margin-top:6px;display:none}
+  .aviso{background:#fff6e8;border:1px solid var(--laranja);color:#7a4f10;font-size:13px;border-radius:8px;padding:8px 10px;margin-top:8px;display:none}
+  .rodape{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--borda);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+  .btn{width:100%;padding:16px;border:0;border-radius:12px;font-size:17px;font-weight:800;background:var(--laranja);color:#fff}
+  .btn:active{background:var(--laranja-esc)}
+  .btn.sec{background:#fff;color:var(--preto);border:1.5px solid var(--preto);margin-top:10px}
+  .btn.zap{background:#25D366}
+  .resumo{display:flex;gap:10px;margin-bottom:14px}
+  .resumo div{flex:1;background:var(--fundo);border-radius:12px;padding:12px;text-align:center}
+  .resumo b{display:block;font-size:26px}
+  .resumo span{font-size:12px;color:var(--cinza)}
+  .item{border:1px solid var(--borda);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+  .item .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
+  .item .ic.M{background:#2f5d8a}.item .ic.F{background:#b4507a}
+  .item .tx{flex:1;min-width:0}
+  .item .nm{font-weight:700}
+  .item .dt{font-size:13px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item button{border:0;background:none;font-size:20px;color:var(--cinza);padding:4px}
+  .vazio{text-align:center;color:var(--cinza);padding:40px 10px;font-size:15px}
+  pre{white-space:pre-wrap;font-family:inherit;font-size:14px;background:var(--fundo);border-radius:12px;padding:14px;line-height:1.45}
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--preto);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:20;opacity:0;transition:.3s;pointer-events:none}
+  .toast.on{opacity:1}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}.modal.on{display:flex}.modal .cx{background:#fff;border-radius:14px;padding:20px;max-width:360px;width:100%}.modal p{font-size:16px;margin-bottom:16px;line-height:1.4}.modal .bt{display:flex;gap:10px}.modal .bt button{flex:1;padding:13px;border-radius:10px;font-size:15px;font-weight:700;border:1.5px solid var(--preto);background:#fff}.modal .bt .ok{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+  a.btn{display:block;text-align:center;text-decoration:none}
+  .nota{font-size:12px;color:var(--cinza);margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="marca">TRIGO SUL · START</div>
+    <h1>CONECTE-SE CONOSCO</h1>
+    <div class="faixa"></div>
+  </header>
+  <nav class="abas">
+    <button class="ativa" data-tela="cadastro">Cadastrar</button>
+    <button data-tela="lista">Hoje <span class="badge" id="badge">0</span></button>
+    <button data-tela="relatorio">Enviar</button>
+  </nav>
+
+  <main>
+    <!-- INÍCIO -->
+    <section class="tela" id="t-inicio">
+      <h2 style="font-size:20px;margin:6px 0 4px">Iniciar abordagem</h2>
+      <p style="color:var(--cinza);font-size:14px">Preencha só uma vez. Vale para todos os cadastros até você encerrar.</p>
+      <label>Seu nome (voluntário) <span class="obr">*</span></label>
+      <input id="voluntario" placeholder="Ex.: Lucas">
+      <div class="erro" id="e-vol">Informe seu nome</div>
+      <label>Data do culto</label>
+      <input id="dataCulto" type="date">
+      <label>Culto</label>
+      <select id="tipoCulto">
+        <option>Domingo manhã</option><option>Domingo noite</option><option>Quinta-feira</option><option>Evento especial</option>
+      </select>
+    </section>
+
+    <!-- CADASTRO -->
+    <section class="tela" id="t-cadastro">
+      <div class="bloco" style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:14px"><b id="h-vol"></b><br><span style="color:var(--cinza)" id="h-culto"></span></div>
+        <button id="b-trocar" style="border:0;background:none;color:var(--laranja-esc);font-weight:700;font-size:13px">Alterar</button>
+      </div>
+
+      <label>Nome <span class="obr">*</span></label>
+      <input id="nome" placeholder="Nome da pessoa" autocomplete="off">
+      <div class="erro" id="e-nome">Informe o nome</div>
+
+      <label>WhatsApp <span class="obr">*</span></label>
+      <input id="tel" type="tel" inputmode="numeric" placeholder="(85) 9 9999-9999">
+      <div class="erro" id="e-tel">Número incompleto (DDD + 9 dígitos)</div>
+      <div class="aviso" id="a-dup"></div>
+
+      <label>Sexo <span class="obr">*</span></label>
+      <div class="seg" id="sexo">
+        <button data-v="M">♂ Masculino</button>
+        <button data-v="F">♀ Feminino</button>
+      </div>
+      <div class="erro" id="e-sexo">Selecione o sexo</div>
+
+      <label>Idade / Nascimento</label>
+      <div class="idade-tipo" id="idadeTipo">
+        <button class="sel" data-v="idade">Idade</button>
+        <button data-v="nasc">Data de nascimento</button>
+      </div>
+      <input id="idade" type="number" inputmode="numeric" placeholder="Ex.: 32" min="1" max="110">
+      <input id="nasc" type="date" style="display:none">
+
+      <label>Estado civil</label>
+      <select id="civil">
+        <option value="">Selecione</option>
+        <option>Solteiro(a)</option><option>Namorando</option><option>Noivo(a)</option>
+        <option>Casado(a)</option><option>Mora junto</option><option>Divorciado(a)</option><option>Viúvo(a)</option>
+      </select>
+
+      <label>Situação</label>
+      <div class="chips" id="situacao">
+        <button data-v="Primeira visita">Primeira visita</button>
+        <button data-v="Visitante">Visitante</button>
+        <button data-v="Reconciliação">Reconciliação</button>
+        <button data-v="Aceitou Jesus">Aceitou Jesus</button>
+        <button data-v="Novo na igreja">Novo na igreja</button>
+        <button data-v="Veio com alguém">Veio com alguém</button>
+      </div>
+
+      <label>Bairro</label>
+      <input id="bairro" placeholder="Ex.: Cidade dos Funcionários">
+
+      <label>Convidado por</label>
+      <input id="convidadoPor" placeholder="Quem trouxe/convidou (opcional)">
+
+      <label>Pedido de oração / Observação</label>
+      <textarea id="obs" placeholder="Opcional"></textarea>
+
+      <label class="check"><input type="checkbox" id="autoriza" checked>
+        <span>A pessoa <b>autoriza</b> receber contato da Trigo Sul pelo WhatsApp e ser incluída nos grupos.</span></label>
+    </section>
+
+    <!-- LISTA -->
+    <section class="tela" id="t-lista">
+      <div class="resumo">
+        <div><b id="r-total">0</b><span>Total</span></div>
+        <div><b id="r-m">0</b><span>Homens</span></div>
+        <div><b id="r-f">0</b><span>Mulheres</span></div>
+      </div>
+      <div id="listaItens"></div>
+    </section>
+
+    <!-- RELATÓRIO -->
+    <section class="tela" id="t-relatorio">
+      <label style="margin-top:0">Prévia do relatório</label>
+      <pre id="preview"></pre>
+      <p class="nota">O relatório vai pelo WhatsApp para o Marcos, já separado em homens e mulheres.</p>
+    </section>
+  </main>
+
+  <div class="rodape" id="rodape"></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="cx"><p id="m-txt"></p><div class="bt"><button id="m-nao">Cancelar</button><button class="ok" id="m-sim">Confirmar</button></div></div></div>
+
+<script>
+(() => {
+  const NUM_MARCOS = '5585991459797';
+  const KEY = 'startTrigoSul.v1';
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {lista:[],sessao:null}; }catch(e){ return {lista:[],sessao:null}; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  let estado = store.get();
+  let editando = null;
+  let sexo = '', idadeTipo = 'idade', situacao = new Set();
+
+  const hoje = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+  const fmtData = s => s ? s.split('-').reverse().join('/') : '';
+  const soDig = s => (s||'').replace(/\D/g,'');
+  const normTel = s => { let d=soDig(s); if(d.startsWith('55') && d.length>11) d=d.slice(2); if(d.length===10) d=d.slice(0,2)+'9'+d.slice(2); return d; };
+  const mascara = d => { d=d.slice(0,11); if(d.length<=2) return d.length?'('+d:''; if(d.length<=3) return `(${d.slice(0,2)}) ${d.slice(2)}`; if(d.length<=7) return `(${d.slice(0,2)}) ${d.slice(2,3)} ${d.slice(3)}`; return `(${d.slice(0,2)}) ${d.slice(2,3)} ${d.slice(3,7)}-${d.slice(7)}`; };
+  function confirmar(txt, ok){ $('m-txt').textContent=txt; $('modal').classList.add('on'); $('m-sim').onclick=()=>{$('modal').classList.remove('on'); ok();}; $('m-nao').onclick=()=>$('modal').classList.remove('on'); }
+  const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); };
+
+  function preencherInicio(){
+    const s = estado.sessao || {};
+    $('voluntario').value = s.voluntario || '';
+    $('dataCulto').value = s.data || hoje();
+    $('tipoCulto').value = s.tipo || (new Date().getDay()===0 ? (new Date().getHours()<14?'Domingo manhã':'Domingo noite') : 'Quinta-feira');
+  }
+  function cultoTxt(){ const s=estado.sessao||{}; return `${s.tipo||''} · ${fmtData(s.data)}`; }
+  function iniciar(){
+    const v=$('voluntario').value.trim();
+    $('e-vol').style.display = v?'none':'block'; if(!v) return;
+    estado.sessao={voluntario:v, data:$('dataCulto').value||hoje(), tipo:$('tipoCulto').value};
+    store.set(estado); render(); irPara('cadastro');
+  }
+  preencherInicio();
+
+  $('tel').addEventListener('input', e => {
+    e.target.value = mascara(soDig(e.target.value));
+    const n = normTel(e.target.value);
+    const dup = estado.lista.find((p,i) => p.tel===n && i!==editando);
+    $('a-dup').style.display = dup ? 'block':'none';
+    if(dup) $('a-dup').textContent = `⚠️ Esse número já foi cadastrado hoje (${dup.nome}).`;
+  });
+
+  $('sexo').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; sexo=b.dataset.v; [...$('sexo').children].forEach(x=>x.classList.toggle('sel',x===b)); });
+  $('idadeTipo').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; idadeTipo=b.dataset.v; [...$('idadeTipo').children].forEach(x=>x.classList.toggle('sel',x===b)); $('idade').style.display=idadeTipo==='idade'?'block':'none'; $('nasc').style.display=idadeTipo==='nasc'?'block':'none'; });
+  $('situacao').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; const v=b.dataset.v; situacao.has(v)?situacao.delete(v):situacao.add(v); b.classList.toggle('sel'); });
+
+  function limpar(){
+    ['nome','tel','idade','nasc','bairro','convidadoPor','obs'].forEach(id=>$(id).value='');
+    $('civil').value=''; $('autoriza').checked=true; sexo=''; situacao.clear(); editando=null;
+    document.querySelectorAll('#sexo button,#situacao button').forEach(b=>b.classList.remove('sel'));
+    document.querySelectorAll('.erro,.aviso').forEach(x=>x.style.display='none');
+  }
+
+  function salvar(){
+    const nome=$('nome').value.trim(), tel=normTel($('tel').value);
+    let ok=true;
+    $('e-nome').style.display = nome?'none':'block'; if(!nome) ok=false;
+    const telOk = tel.length===11; $('e-tel').style.display = telOk?'none':'block'; if(!telOk) ok=false;
+    $('e-sexo').style.display = sexo?'none':'block'; if(!sexo) ok=false;
+    if(!ok){ toast('Confira os campos em vermelho'); return; }
+    const p = { nome, tel, sexo,
+      idade: idadeTipo==='idade' ? $('idade').value : '', nasc: idadeTipo==='nasc' ? $('nasc').value : '',
+      civil:$('civil').value, situacao:[...situacao], bairro:$('bairro').value.trim(),
+      convidadoPor:$('convidadoPor').value.trim(), obs:$('obs').value.trim(),
+      autoriza:$('autoriza').checked, hora:new Date().toTimeString().slice(0,5) };
+    if(editando!==null){ estado.lista[editando]=p; toast('Cadastro atualizado'); } else { estado.lista.push(p); toast(`✔ ${nome} cadastrado(a)`); }
+    store.set(estado); limpar(); render(); window.scrollTo(0,0);
+  }
+
+  function editar(i){
+    const p=estado.lista[i]; limpar(); editando=i;
+    $('nome').value=p.nome; $('tel').value=mascara(p.tel); $('civil').value=p.civil; $('bairro').value=p.bairro; $('convidadoPor').value=p.convidadoPor; $('obs').value=p.obs; $('autoriza').checked=p.autoriza;
+    sexo=p.sexo; [...$('sexo').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===sexo));
+    p.situacao.forEach(v=>situacao.add(v)); [...$('situacao').children].forEach(b=>b.classList.toggle('sel',situacao.has(b.dataset.v)));
+    const tipo = p.nasc?'nasc':'idade'; $('idadeTipo').querySelector(`[data-v="${tipo}"]`).click(); $('idade').value=p.idade; $('nasc').value=p.nasc;
+    irPara('cadastro');
+  }
+  function excluir(i){ confirmar(`Excluir o cadastro de ${estado.lista[i].nome}?`, ()=>{ estado.lista.splice(i,1); store.set(estado); render(); }); }
+
+  function idadeTxt(p){ return p.idade ? p.idade+' anos' : (p.nasc ? 'nasc. '+fmtData(p.nasc) : ''); }
+  function linha(p,n){
+    const partes=[`${n}. ${p.nome} ${p.tel}`];
+    const extra=[p.civil, idadeTxt(p), p.situacao.join(', '), p.bairro].filter(Boolean).join(' · ');
+    if(extra) partes.push('   '+extra);
+    if(p.convidadoPor) partes.push('   Convidado por: '+p.convidadoPor);
+    if(p.obs) partes.push('   Obs.: '+p.obs);
+    if(!p.autoriza) partes.push('   ⛔ NÃO autoriza grupos');
+    return partes.join('\n');
+  }
+  function relatorio(){
+    const L=estado.lista, H=L.filter(p=>p.sexo==='M'), M=L.filter(p=>p.sexo==='F');
+    const s=estado.sessao||{};
+    return [
+      '📋 RELATÓRIO START – TRIGO SUL',
+      `Culto: ${cultoTxt()}`,
+      `Voluntário: ${s.voluntario || '(não informado)'}`,
+      `Total: ${L.length} (${H.length} ${H.length===1?'homem':'homens'}, ${M.length} ${M.length===1?'mulher':'mulheres'})`,
+      '', '👨 HOMENS', H.length ? H.map((p,i)=>linha(p,i+1)).join('\n') : '—',
+      '', '👩 MULHERES', M.length ? M.map((p,i)=>linha(p,i+1)).join('\n') : '—'
+    ].join('\n');
+  }
+
+  function render(){
+    const L=estado.lista;
+    $('badge').textContent=L.length; $('r-total').textContent=L.length;
+    $('r-m').textContent=L.filter(p=>p.sexo==='M').length; $('r-f').textContent=L.filter(p=>p.sexo==='F').length;
+    $('listaItens').innerHTML = L.length ? L.map((p,i)=>`
+      <div class="item"><div class="ic ${p.sexo}">${p.nome.trim()[0].toUpperCase()}</div>
+      <div class="tx"><div class="nm">${p.nome.replace(/</g,'&lt;')}</div><div class="dt">${mascara(p.tel)} · ${[p.civil,idadeTxt(p)].filter(Boolean).join(' · ')}</div></div>
+      <button aria-label="Editar" data-ed="${i}">✏️</button><button aria-label="Excluir" data-ex="${i}">🗑️</button></div>`).join('')
+      : '<div class="vazio">Nenhum cadastro ainda.<br>Toque em <b>Cadastrar</b> para começar.</div>';
+    $('preview').textContent = relatorio();
+    $('h-vol').textContent = 'Voluntário: ' + ((estado.sessao||{}).voluntario||'');
+    $('h-culto').textContent = cultoTxt();
+    rodape();
+  }
+  $('listaItens').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; if(b.dataset.ed) editar(+b.dataset.ed); if(b.dataset.ex) excluir(+b.dataset.ex); });
+
+  let telaAtual='cadastro';
+  function rodape(){
+    const r=$('rodape');
+    if(telaAtual==='inicio') r.innerHTML=`<button class="btn" id="b-iniciar">Começar cadastros</button>`;
+    else if(telaAtual==='cadastro') r.innerHTML=`<button class="btn" id="b-salvar">${editando!==null?'Salvar alterações':'+ Salvar cadastro'}</button>`;
+    else if(telaAtual==='lista') r.innerHTML=`<button class="btn" id="b-novo">+ Novo cadastro</button>`;
+    else r.innerHTML=(estado.lista.length?`<a class="btn zap" target="_blank" rel="noopener" href="https://wa.me/${NUM_MARCOS}?text=${encodeURIComponent(relatorio())}">Enviar para o Marcos pelo WhatsApp</a>`:`<button class="btn zap" disabled style="opacity:.5">Enviar para o Marcos pelo WhatsApp</button>`)+`<button class="btn sec" id="b-limpar">Encerrar e limpar lista</button>`;
+    $('b-iniciar')&&($('b-iniciar').onclick=iniciar);
+    $('b-salvar')&&($('b-salvar').onclick=salvar);
+    $('b-novo')&&($('b-novo').onclick=()=>{limpar();irPara('cadastro');});
+    $('b-limpar')&&($('b-limpar').onclick=()=>confirmar('Já enviou o relatório? Os cadastros, o voluntário e o culto serão apagados deste celular.', ()=>{ estado={lista:[],sessao:null}; store.set(estado); limpar(); preencherInicio(); render(); irPara('inicio'); toast('Abordagem encerrada'); }));
+  }
+  function irPara(t){
+    if(t!=='inicio' && !estado.sessao) t='inicio';
+    telaAtual=t;
+    document.querySelector('.abas').style.display = t==='inicio' ? 'none' : 'flex';
+    document.querySelectorAll('.abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.tela===t));
+    document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ativa',s.id==='t-'+t));
+    rodape(); window.scrollTo(0,0);
+  }
+  document.querySelectorAll('.abas button').forEach(b=>b.addEventListener('click',()=>irPara(b.dataset.tela)));
+  $('b-trocar').addEventListener('click',()=>{ preencherInicio(); irPara('inicio'); });
+  render();
+  irPara(estado.sessao ? 'cadastro' : 'inicio');
+})();
+</script>
+</body>
+</html>
